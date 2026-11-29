@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piyush Tiwari | Portfolio</title>
+<style>
+:root{--bg:#10151c;--card:#19212c;--txt:#e8edf3;--mut:#93a1b3;--acc:#4da3ff}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font-family:system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--txt);line-height:1.6}
+nav{position:fixed;top:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 6%;background:#10151cee;z-index:10}
+nav b{font-size:1.2rem}nav ul{display:flex;gap:24px;list-style:none}
+nav a{color:var(--txt);text-decoration:none;transition:.2s}nav a:hover{color:var(--acc)}
+#burger{display:none;background:none;border:0;color:var(--txt);font-size:1.6rem;cursor:pointer}
+section{padding:100px 6% 50px;max-width:1100px;margin:auto}
+h2{margin-bottom:24px;font-size:1.9rem}
+#home{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+#home h1{font-size:clamp(2.2rem,6vw,4rem)}#home p{color:var(--mut);margin:14px 0 24px;max-width:520px}
+.btn{display:inline-block;padding:12px 26px;background:var(--acc);color:#04111f;border-radius:8px;text-decoration:none;font-weight:600;border:0;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-3px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;transition:.25s}.card:hover{transform:translateY(-6px)}
+.card .img{height:130px;display:grid;place-items:center;font-size:2.6rem;background:linear-gradient(135deg,#1f4f8f,#4da3ff)}
+.card div.b{padding:16px}.card a{color:var(--acc)}
+.bar{background:#26313f;border-radius:6px;height:10px;margin:6px 0 16px}.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;width:0;transition:width 1s}
+form{display:grid;gap:12px;max-width:480px}
+input,textarea{padding:12px;border-radius:8px;border:1px solid #2f3b4b;background:var(--card);color:var(--txt);font:inherit}
+.err{color:#ff7b7b;font-size:.85rem;min-height:1em}
+footer{text-align:center;padding:30px;color:var(--mut)}
+@media(max-width:700px){#burger{display:block}nav ul{display:none;position:absolute;top:100%;left:0;width:100%;flex-direction:column;background:#10151c;padding:16px 6%}nav ul.open{display:flex}}
+</style></head><body>
+<nav><b>Piyush.dev</b><button id="burger" aria-label="Menu">&#9776;</button>
+<ul id="menu"><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#skills">Skills</a></li><li><a href="#projects">Projects</a></li><li><a href="#resume">Resume</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+
+<section id="home"><h1>Hi, I'm Piyush Tiwari</h1><p>BTech CS student building web projects and learning in public.</p><div><a class="btn" href="#projects">View projects</a></div></section>
+
+<section id="about"><h2>About</h2><p>I'm a second-year computer science student learning Java, DSA and web development. I like turning ideas into working projects and sharing what I learn.</p></section>
+
+<section id="skills"><h2>Skills</h2><div id="skillList"></div></section>
+
+<section id="projects"><h2>Projects</h2><div class="grid">
+<div class="card"><div class="img">🧭</div><div class="b"><h3>PathPilot</h3><p>Career and opportunity platform for students.</p><a href="https://github.com/your-username/pathpilot" target="_blank">GitHub</a></div></div>
+<div class="card"><div class="img">🛡️</div><div class="b"><h3>Safario</h3><p>Web and Android app built with Lovable and Capacitor.</p><a href="https://github.com/your-username/safario" target="_blank">GitHub</a></div></div>
+<div class="card"><div class="img">✅</div><div class="b"><h3>Daily Task Logger</h3><p>React app to log daily tasks.</p><a href="https://github.com/your-username/task-logger" target="_blank">GitHub</a></div></div>
+</div></section>
+
+<section id="resume"><h2>Resume</h2><p style="margin-bottom:16px">Download my CV (put your file as resume.pdf next to this page).</p><a class="btn" href="resume.pdf" download>Download CV</a></section>
+
+<section id="contact"><h2>Contact</h2>
+<form id="form" novalidate><input id="name" placeholder="Your name"><span class="err"></span>
+<input id="email" placeholder="Your email"><span class="err"></span>
+<textarea id="msg" rows="4" placeholder="Message"></textarea><span class="err"></span>
+<button class="btn">Send message</button><p id="ok" style="color:#6fe3a1"></p></form></section>
+<footer>© 2026 Piyush Tiwari</footer>
+
+<script>
+const skills={HTML:90,CSS:80,JavaScript:70,Java:60,React:50,Git:60};
+const sl=document.getElementById('skillList');
+for(const k in skills)sl.innerHTML+=`<div>${k}</div><div class="bar"><i data-w="${skills[k]}"></i></div>`;
+document.querySelectorAll('.bar i').forEach(b=>{const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){b.style.width=b.dataset.w+'%';o.disconnect()}});o.observe(b)});
+const menu=document.getElementById('menu');
+document.getElementById('burger').onclick=()=>menu.classList.toggle('open');
+menu.onclick=()=>menu.classList.remove('open');
+document.getElementById('form').onsubmit=e=>{
+ e.preventDefault();const f=e.target,[n,m,t]=['name','email','msg'].map(x=>document.getElementById(x).value.trim()),errs=f.querySelectorAll('.err');
+ errs.forEach(x=>x.textContent='');let ok=true;
+ if(n.length<2){errs[0].textContent='Enter your name (2+ letters).';ok=false}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){errs[1].textContent='Enter a valid email.';ok=false}
+ if(t.length<10){errs[2].textContent='Message must be at least 10 characters.';ok=false}
+ document.getElementById('ok').textContent=ok?'Thanks! Message validated (connect Formspree or a backend to actually send it).':'';if(ok)f.reset()};
+</script></body></html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Player</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14101f;font-family:system-ui,sans-serif;color:#f1ecff;padding:16px}
+.p{width:100%;max-width:380px;background:#1f1933;border-radius:22px;padding:24px;box-shadow:0 20px 50px #0008}
+.art{aspect-ratio:1;border-radius:16px;display:grid;place-items:center;font-size:5rem;background:linear-gradient(135deg,#ff6a88,#7b5cff)}
+.art.spin{animation:pulse 2s infinite}@keyframes pulse{50%{transform:scale(1.03)}}
+h2{margin:18px 0 2px}p{margin:0;color:#a99ccc}
+input[type=range]{width:100%;accent-color:#ff6a88}
+.t{display:flex;justify-content:space-between;font-size:.8rem;color:#a99ccc}
+.c{display:flex;justify-content:center;align-items:center;gap:18px;margin:12px 0}
+button{background:none;border:0;color:#f1ecff;font-size:1.5rem;cursor:pointer;transition:.2s}button:hover{transform:scale(1.15)}
+#play{background:#ff6a88;border-radius:50%;width:58px;height:58px}
+.v{display:flex;align-items:center;gap:10px}.v input{flex:1}
+</style></head><body><div class="p">
+<div class="art" id="art">🎵</div><h2 id="title"></h2><p id="artist"></p>
+<input type="range" id="seek" value="0" min="0" max="100" step="0.1">
+<div class="t"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+<div class="c"><button id="prev">⏮</button><button id="play">▶</button><button id="next">⏭</button></div>
+<div class="v"><button id="mute">🔊</button><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8"></div>
+<audio id="au"></audio></div>
+<script>
+const songs=[
+{t:'SoundHelix Song 1',a:'T. Schürger',e:'🎧',u:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'},
+{t:'SoundHelix Song 2',a:'T. Schürger',e:'🎸',u:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3'},
+{t:'SoundHelix Song 3',a:'T. Schürger',e:'🎹',u:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3'}];
+const $=id=>document.getElementById(id),au=$('au');let i=0;
+const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function load(n){i=(n+songs.length)%songs.length;const s=songs[i];au.src=s.u;$('title').textContent=s.t;$('artist').textContent=s.a;$('art').textContent=s.e}
+function play(){au.play();$('play').textContent='⏸';$('art').classList.add('spin')}
+function pause(){au.pause();$('play').textContent='▶';$('art').classList.remove('spin')}
+$('play').onclick=()=>au.paused?play():pause();
+$('next').onclick=()=>{load(i+1);play()};$('prev').onclick=()=>{load(i-1);play()};
+au.onended=$('next').onclick;
+au.onloadedmetadata=()=>$('dur').textContent=fmt(au.duration);
+au.ontimeupdate=()=>{$('cur').textContent=fmt(au.currentTime);if(au.duration)$('seek').value=au.currentTime/au.duration*100};
+$('seek').oninput=e=>au.currentTime=e.target.value/100*au.duration;
+$('vol').oninput=e=>{au.volume=e.target.value;au.muted=false;$('mute').textContent=au.volume?'🔊':'🔇'};
+$('mute').onclick=()=>{au.muted=!au.muted;$('mute').textContent=au.muted?'🔇':'🔊'};
+au.volume=.8;load(0);
+</script></body></html>

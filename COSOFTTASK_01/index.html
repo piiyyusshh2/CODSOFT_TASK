@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevNotes Blog</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--txt:#222;--mut:#777;--acc:#c2410c;--line:#eadfd3}
+body.dark{--bg:#161412;--card:#201d1a;--txt:#eee;--mut:#a59d95;--line:#35302b}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:var(--bg);color:var(--txt);line-height:1.7}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 6%;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+header a{color:var(--txt);font-weight:bold;font-size:1.3rem;cursor:pointer}
+header div{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt)}button{cursor:pointer}
+main{max-width:1000px;margin:auto;padding:24px 6%}
+.hero{background:var(--card);border-radius:14px;padding:28px;margin-bottom:24px;cursor:pointer;border-left:6px solid var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}.card:hover{transform:translateY(-4px)}
+.card .img{height:120px;display:grid;place-items:center;font-size:2.5rem;color:#222}.card .b{padding:14px}
+.meta{color:var(--mut);font-size:.8rem}.tag{display:inline-block;background:var(--line);border-radius:10px;padding:0 9px;font-size:.75rem;margin-right:4px}
+.more{display:block;margin:24px auto}footer{text-align:center;color:var(--mut);padding:30px;border-top:1px solid var(--line)}
+article{max-width:680px;margin:auto}article .img{height:200px;border-radius:12px;display:grid;place-items:center;font-size:4rem}
+</style></head><body>
+<header><a id="logo">DevNotes</a><div><input id="q" placeholder="Search articles"><select id="cat"><option value="">All categories</option></select><button id="dm">🌙</button></div></header>
+<main id="app"></main><footer>© 2026 DevNotes · CodSoft Task 5</footer>
+<script>
+const colors=['#fde2c8','#d6e8ff','#dff5e1','#f6d9ee'];
+const posts=[
+['Getting started with Java','Java','Learning','Why Java is a solid first language and how to practise daily.','2026-10-02','☕'],
+['DSA for beginners','DSA','Learning','Arrays, strings and a realistic order to learn data structures.','2026-09-21','🧮'],
+['HTML and CSS basics','Web','Frontend','Build your first page with semantic HTML and modern CSS.','2026-09-10','🌐'],
+['JavaScript DOM guide','Web','Frontend','Select, change and listen to elements the right way.','2026-08-30','⚡'],
+['Learning in public','Career','Content','How sharing your progress builds credibility.','2026-08-15','📣'],
+['Git and GitHub workflow','Tools','Frontend','Commits, branches and pushing your first repo.','2026-08-01','🐙'],
+['Building a to-do app','Web','Frontend','Use localStorage to make data survive a refresh.','2026-07-20','✅'],
+['Internship task planning','Career','Learning','Split big tasks into small daily steps.','2026-07-05','🗓️']
+].map((p,i)=>({id:i,title:p[0],cat:p[1],tag:p[2],ex:p[3],date:p[4],em:p[5],body:p[3]+' This is the full article text. Replace it with your own content; every post has its own page, reached through the URL hash.'}));
+const $=id=>document.getElementById(id),PER=4;let shown=PER;
+[...new Set(posts.map(p=>p.cat))].forEach(c=>$('cat').add(new Option(c,c)));
+const card=p=>`<div class="card" onclick="location.hash='post/${p.id}'"><div class="img" style="background:${colors[p.id%4]}">${p.em}</div><div class="b"><span class="tag">${p.cat}</span><span class="tag">#${p.tag}</span><h3>${p.title}</h3><p>${p.ex}</p><span class="meta">${p.date}</span></div></div>`;
+function route(){
+ const m=location.hash.match(/post\/(\d+)/),app=$('app');
+ if(m){const p=posts[m[1]];
+  const rel=posts.filter(x=>x.cat==p.cat&&x.id!=p.id).slice(0,2);
+  app.innerHTML=`<article><button onclick="location.hash=''">← Back</button><div class="img" style="background:${colors[p.id%4]};margin-top:16px">${p.em}</div><h1>${p.title}</h1><p class="meta">${p.date} · ${p.cat} · #${p.tag}</p><p>${p.body}</p>${rel.length?'<h3>Related articles</h3><div class="grid">'+rel.map(card).join('')+'</div>':''}</article>`;scrollTo(0,0);return}
+ const q=$('q').value.toLowerCase(),c=$('cat').value;
+ const list=posts.filter(p=>(!c||p.cat==c)&&(p.title+p.ex+p.tag).toLowerCase().includes(q));
+ const f=posts[0];
+ app.innerHTML=(!q&&!c?`<div class="hero" onclick="location.hash='post/${f.id}'"><span class="meta">Featured</span><h1>${f.title}</h1><p>${f.ex}</p></div>`:'')+
+ (list.length?`<div class="grid">${list.slice(0,shown).map(card).join('')}</div>`:'<p>No articles match your search.</p>')+
+ (list.length>shown?'<button class="more" onclick="shown+=PER;route()">Load more</button>':'')}
+$('q').oninput=$('cat').onchange=()=>{shown=PER;if(location.hash)location.hash='';else route()};
+$('logo').onclick=()=>{$('q').value='';$('cat').value='';shown=PER;if(location.hash)location.hash='';else route()};
+$('dm').onclick=()=>document.body.classList.toggle('dark');
+addEventListener('hashchange',route);route();
+</script></body></html>
